@@ -22,12 +22,14 @@ interface FlashcardEditorProps {
   onSuccess?: () => void;
   onCancel?: () => void;
   initialData?: Partial<CardType>;
+  personBox?: string;
 }
 
 export function FlashcardEditor({
   onSuccess,
   onCancel,
   initialData,
+  personBox,
 }: FlashcardEditorProps) {
   const { createCard, updateCard, loading, error } = useFlashcards();
   const [correctChar, setCorrectChar] = useState(
@@ -76,10 +78,25 @@ export function FlashcardEditor({
       return;
     }
 
+    // Build tags: preserve existing person tags, add current person box tag
+    const existingPersonTags = (initialData?.tags || []).filter((t) =>
+      t.startsWith("@"),
+    );
+    const regularTags = (initialData?.tags || []).filter(
+      (t) => !t.startsWith("@"),
+    );
+    const personTag = personBox ? `@${personBox}` : null;
+    const allTags = [
+      ...regularTags,
+      ...(personTag && !existingPersonTags.includes(personTag)
+        ? [...existingPersonTags, personTag]
+        : existingPersonTags),
+    ];
+
     const cardData = {
       correct_char: correctChar,
       confused_with: [] as string[],
-      tags: [] as string[],
+      tags: allTags,
       notes,
       image_url: initialData?.image_url || "",
       box: initialData?.box ?? 1,
@@ -104,6 +121,7 @@ export function FlashcardEditor({
     notes,
     imageFile,
     initialData,
+    personBox,
     createCard,
     updateCard,
     onSuccess,
